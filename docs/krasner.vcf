@@ -2,11 +2,11 @@ BEGIN:VCARD
 VERSION:3.0
 N:Краснер;Алексей;Ильич;;
 FN:Алексей Краснер
-ORG:ICS Consulting;Департамент ИИ и анализа данных
-TITLE:Заместитель генерального директора — директор Департамента ИИ и анализа данных
+ORG:ICS Consulting
+TITLE:Зам. генерального директора, директор Департамента ИИ и анализа данных
 TEL;TYPE=CELL,VOICE:+79250950013
 EMAIL;TYPE=WORK,INTERNET:a.krasner@ics-consulting.ru
-URL:https://ics-consulting.ru
-X-SOCIALPROFILE;TYPE=Telegram:https://t.me/krasnerai
-NOTE:Telegram: @krasnerai · Управляемое доверие к ИИ (TrustPack). Технопром-2026.
+URL;TYPE=WORK:https://ics-consulting.ru
+item1.URL:https://t.me/krasnerai
+item1.X-ABLabel:Telegram
 END:VCARD
