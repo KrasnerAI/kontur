@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 Генерация QR + печатной карточки по форме бэджа (90x120 мм, +3 мм bleed) для Технопром-2026.
+Две темы:
+  dark  — графитовый фон (для обычной печати на бумаге/картоне)
+  light — белый фон (для прозрачной или крафтовой самоклейки)
 QR ведёт на страницу контур-теста. Бренд ICS: графит + жёлтый, Segoe UI.
 """
 import segno
@@ -11,19 +14,20 @@ URL = "https://krasnerai.github.io/kontur/"
 # --- геометрия (300 dpi) ---
 DPI = 300
 MM = DPI / 25.4
-TRIM_W, TRIM_H = 90, 120           # мм, размер после реза
-BLEED = 3                           # мм вылет
-W = round((TRIM_W + 2*BLEED) * MM)  # 1134
-H = round((TRIM_H + 2*BLEED) * MM)  # 1488
-SAFE = round((BLEED + 4) * MM)      # безопасный отступ от края холста
+TRIM_W, TRIM_H = 90, 120
+BLEED = 3
+W = round((TRIM_W + 2*BLEED) * MM)   # 1134
+H = round((TRIM_H + 2*BLEED) * MM)   # 1488
+SAFE = round((BLEED + 4) * MM)
 
-# --- цвета ICS ---
+# --- палитра ICS ---
 GRAPHITE = (35, 38, 43)
-GRAPHITE2 = (46, 50, 58)
 YELLOW = (255, 196, 0)
 INK = (244, 245, 247)
-MUTED = (167, 173, 184)
+MUTED_D = (167, 173, 184)   # приглушённый на тёмном
+GRAY_L = (107, 114, 128)    # приглушённый на белом
 WHITE = (255, 255, 255)
+LINE_L = (227, 229, 233)    # рамка панели на белом
 
 F = "C:/Windows/Fonts/"
 def font(name, size): return ImageFont.truetype(F + name, size)
@@ -31,68 +35,97 @@ bold = lambda s: font("segoeuib.ttf", s)
 semi = lambda s: font("seguisb.ttf", s)
 reg  = lambda s: font("segoeui.ttf", s)
 
-# --- QR ---
-qr = segno.make(URL, error='h')          # 30% коррекция — надёжно для печати
-qr.save("qr.png", scale=24, border=2, dark="#23262B", light="#FFFFFF")
-qr_img = Image.open("qr.png").convert("RGB")
+# --- QR один раз ---
+segno.make(URL, error='h').save("qr.png", scale=24, border=2, dark="#23262B", light="#FFFFFF")
+QR_SRC = Image.open("qr.png").convert("RGB")
 
-# --- холст ---
-img = Image.new("RGB", (W, H), GRAPHITE)
-d = ImageDraw.Draw(img)
+THEMES = {
+    "dark": dict(
+        bg=GRAPHITE, head=INK, sub=MUTED_D, name=INK, subname=MUTED_D,
+        footer=YELLOW, logo1=YELLOW, logo2=INK, cap=INK,
+        accent_box=False, panel_fill=WHITE, panel_border=None,
+        out="kontur-badge_90x120_v01",
+    ),
+    "light": dict(
+        bg=WHITE, head=GRAPHITE, sub=GRAY_L, name=GRAPHITE, subname=GRAY_L,
+        footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAY_L, cap=GRAPHITE,
+        accent_box=True, panel_fill=WHITE, panel_border=LINE_L,
+        out="kontur-badge_90x120_light_v01",
+    ),
+}
 
-def center_text(y, text, fnt, fill):
-    w = d.textlength(text, font=fnt)
-    d.text(((W - w) / 2, y), text, font=fnt, fill=fill)
-    return y
+def build(t):
+    img = Image.new("RGB", (W, H), t["bg"])
+    d = ImageDraw.Draw(img)
 
-# 1. Логотип сверху
-y = SAFE + 4
-ics = "ICS"; cons = " Consulting"
-f_logo = bold(44)
-wt = d.textlength(ics, font=f_logo) + d.textlength(cons, font=f_logo)
-x = (W - wt) / 2
-d.text((x, y), ics, font=f_logo, fill=YELLOW)
-d.text((x + d.textlength(ics, font=f_logo), y), cons, font=f_logo, fill=INK)
+    def center(y, text, fnt, fill):
+        w = d.textlength(text, font=fnt)
+        d.text(((W - w) / 2, y), text, font=fnt, fill=fill)
 
-# 2. Хедлайн-провокация
-y += 108
-center_text(y, "Кто у вас", bold(80), INK)
-y += 84
-center_text(y, "скажет ИИ", bold(80), INK)
-y += 92
-center_text(y, "«СТОП»?", bold(116), YELLOW)
+    # 1. Логотип
+    y = SAFE + 4
+    ics, cons = "ICS", " Consulting"
+    fl = bold(44)
+    wt = d.textlength(ics, font=fl) + d.textlength(cons, font=fl)
+    x = (W - wt) / 2
+    d.text((x, y), ics, font=fl, fill=t["logo1"])
+    d.text((x + d.textlength(ics, font=fl), y), cons, font=fl, fill=t["logo2"])
 
-# 3. Подзаголовок
-y += 150
-center_text(y, "Сверь свой контур за 30 секунд", semi(37), MUTED)
+    # 2. Хедлайн
+    y += 108
+    center(y, "Кто у вас", bold(80), t["head"])
+    y += 84
+    center(y, "скажет ИИ", bold(80), t["head"])
+    y += 92
+    if t["accent_box"]:
+        y += 46            # зазор под жёлтую плашку, чтобы не наехала на строку выше
+    stop = "«СТОП»?"
+    fs = bold(116)
+    if t["accent_box"]:
+        # жёлтая плашка под «СТОП», текст графитовый
+        tw = d.textlength(stop, font=fs)
+        bx = round(9*MM); by = round(3*MM)
+        x0 = (W - tw)/2 - bx; x1 = (W + tw)/2 + bx
+        y0 = y - by; y1 = y + fs.size + by
+        d.rounded_rectangle([x0, y0, x1, y1], radius=round(4*MM), fill=YELLOW)
+        center(y, stop, fs, GRAPHITE)
+    else:
+        center(y, stop, fs, YELLOW)
 
-# 4. Белая панель с QR
-y += 66
-qr_side = round(36 * MM)           # ~36 мм — надёжно сканируется, не давит вёрстку
-qr_img_r = qr_img.resize((qr_side, qr_side), Image.NEAREST)
-pad = round(4 * MM)
-panel_w = qr_side + 2*pad
-panel_h = qr_side + 2*pad
-px = (W - panel_w) // 2
-py = y
-d.rounded_rectangle([px, py, px+panel_w, py+panel_h], radius=round(4*MM), fill=WHITE)
-img.paste(qr_img_r, (px+pad, py+pad))
+    # 3. Подзаголовок
+    y += 150 + (40 if t["accent_box"] else 0)   # зазор под жёлтую плашку снизу
+    center(y, "Сверь свой контур за 30 секунд", semi(37), t["sub"])
 
-# 5. Подпись под QR
-y = py + panel_h + 30
-center_text(y, "Наведи камеру телефона", semi(32), INK)
+    # 4. Панель с QR
+    y += 66
+    qr_side = round(36 * MM)
+    qr = QR_SRC.resize((qr_side, qr_side), Image.NEAREST)
+    pad = round(4 * MM)
+    pw = ph = qr_side + 2*pad
+    px = (W - pw)//2; py = y
+    d.rounded_rectangle([px, py, px+pw, py+ph], radius=round(4*MM),
+                        fill=t["panel_fill"],
+                        outline=t["panel_border"],
+                        width=3 if t["panel_border"] else 0)
+    img.paste(qr, (px+pad, py+pad))
 
-# 6. Имя
-y += 58
-center_text(y, "Алексей Краснер", bold(38), INK)
-y += 46
-center_text(y, "Департамент ИИ и анализа данных · ICS Consulting", reg(25), MUTED)
+    # 5. Подпись
+    y = py + ph + 30
+    center(y, "Наведи камеру телефона", semi(32), t["cap"])
 
-# 7. Футер
-fy = H - SAFE - 36
-center_text(fy, "ics-consulting.ru   ·   @krasnerai", semi(29), YELLOW)
+    # 6. Имя
+    y += 58
+    center(y, "Алексей Краснер", bold(38), t["name"])
+    y += 46
+    center(y, "Департамент ИИ и анализа данных · ICS Consulting", reg(25), t["subname"])
 
-# --- вывод ---
-img.save("kontur-badge_90x120_v01.png", dpi=(DPI, DPI))
-img.convert("RGB").save("kontur-badge_90x120_v01.pdf", "PDF", resolution=DPI)
-print("OK:", W, "x", H, "px @", DPI, "dpi ->", URL)
+    # 7. Футер
+    center(H - SAFE - 36, "ics-consulting.ru   ·   @krasnerai", semi(29), t["footer"])
+
+    img.save(t["out"] + ".png", dpi=(DPI, DPI))
+    img.convert("RGB").save(t["out"] + ".pdf", "PDF", resolution=DPI)
+    print("OK:", t["out"], W, "x", H, "px @", DPI, "dpi")
+
+for name in ("dark", "light"):
+    build(THEMES[name])
+print("->", URL)

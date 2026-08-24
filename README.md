@@ -15,9 +15,10 @@ status: active
 
 - [docs/index.html](docs/index.html) — страница контур-теста (источник GitHub Pages)
 - [docs/krasner.vcf](docs/krasner.vcf) — vCard для «Сохранить контакт»
-- [print/generate_card.py](print/generate_card.py) — генератор QR + печатной карточки
-- [print/kontur-badge_90x120_v01.png](print/kontur-badge_90x120_v01.png) — макет 90×120 мм (+3 мм bleed, 300 dpi)
-- [print/kontur-badge_90x120_v01.pdf](print/kontur-badge_90x120_v01.pdf) — то же в PDF под типографию
+- [print/generate_card.py](print/generate_card.py) — генератор QR + печатной карточки (2 темы)
+- **Тёмная** (графитовый фон, для бумаги/картона): [.png](print/kontur-badge_90x120_v01.png) · [.pdf](print/kontur-badge_90x120_v01.pdf)
+- **Светлая** (белый фон, для прозрачной/крафтовой самоклейки): [.png](print/kontur-badge_90x120_light_v01.png) · [.pdf](print/kontur-badge_90x120_light_v01.pdf)
+- Формат обоих: 90×120 мм, вылет 3 мм, 300 dpi
 
 ## Публикация
 
