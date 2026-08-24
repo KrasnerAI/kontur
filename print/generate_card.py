@@ -1,15 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 Генерация QR + печатной карточки по форме бэджа (90x120 мм, +3 мм bleed) для Технопром-2026.
-Две темы:
-  dark  — графитовый фон (для обычной печати на бумаге/картоне)
-  light — белый фон (для прозрачной или крафтовой самоклейки)
-QR ведёт на страницу контур-теста. Бренд ICS: графит + жёлтый, Segoe UI.
+Персоны: Краснер, Мамбетова. Темы: dark (графит) и light (белый фон под прозрачную/крафтовую самоклейку).
+QR у каждой персоны ведёт на свою страницу контур-теста.
+Бренд ICS: графит + жёлтый, Segoe UI.
 """
 import segno
 from PIL import Image, ImageDraw, ImageFont
-
-URL = "https://krasnerai.github.io/kontur/"
 
 # --- геометрия (300 dpi) ---
 DPI = 300
@@ -24,10 +21,10 @@ SAFE = round((BLEED + 4) * MM)
 GRAPHITE = (35, 38, 43)
 YELLOW = (255, 196, 0)
 INK = (244, 245, 247)
-MUTED_D = (167, 173, 184)   # приглушённый на тёмном
-GRAY_L = (107, 114, 128)    # приглушённый на белом
+MUTED_D = (167, 173, 184)
+GRAY_L = (107, 114, 128)
 WHITE = (255, 255, 255)
-LINE_L = (227, 229, 233)    # рамка панели на белом
+LINE_L = (227, 229, 233)
 
 F = "C:/Windows/Fonts/"
 def font(name, size): return ImageFont.truetype(F + name, size)
@@ -35,26 +32,42 @@ bold = lambda s: font("segoeuib.ttf", s)
 semi = lambda s: font("seguisb.ttf", s)
 reg  = lambda s: font("segoeui.ttf", s)
 
-# --- QR один раз ---
-segno.make(URL, error='h').save("qr.png", scale=24, border=2, dark="#23262B", light="#FFFFFF")
-QR_SRC = Image.open("qr.png").convert("RGB")
-
-THEMES = {
-    "dark": dict(
-        bg=GRAPHITE, head=INK, sub=MUTED_D, name=INK, subname=MUTED_D,
-        footer=YELLOW, logo1=YELLOW, logo2=INK, cap=INK,
-        accent_box=False, panel_fill=WHITE, panel_border=None,
-        out="kontur-badge_90x120_v01",
+PERSONS = {
+    "krasner": dict(
+        name="Алексей Краснер",
+        subname="Департамент ИИ и анализа данных · ICS Consulting",
+        tg="@krasnerai",
+        url="https://krasnerai.github.io/kontur/",
+        slug="",
     ),
-    "light": dict(
-        bg=WHITE, head=GRAPHITE, sub=GRAY_L, name=GRAPHITE, subname=GRAY_L,
-        footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAY_L, cap=GRAPHITE,
-        accent_box=True, panel_fill=WHITE, panel_border=LINE_L,
-        out="kontur-badge_90x120_light_v01",
+    "elmira": dict(
+        name="Эльмира Мамбетова",
+        subname="Ведущий эксперт · ICS Consulting",
+        tg="@elya2325",
+        url="https://krasnerai.github.io/kontur/elmira/",
+        slug="-elmira",
     ),
 }
 
-def build(t):
+THEMES = {
+    "dark": dict(
+        suf="", bg=GRAPHITE, head=INK, sub=MUTED_D, name=INK, subname=MUTED_D,
+        footer=YELLOW, logo1=YELLOW, logo2=INK, cap=INK,
+        accent_box=False, panel_fill=WHITE, panel_border=None,
+    ),
+    "light": dict(
+        suf="_light", bg=WHITE, head=GRAPHITE, sub=GRAY_L, name=GRAPHITE, subname=GRAY_L,
+        footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAY_L, cap=GRAPHITE,
+        accent_box=True, panel_fill=WHITE, panel_border=LINE_L,
+    ),
+}
+
+def qr_image(url):
+    tmp = "qr_tmp.png"
+    segno.make(url, error='h').save(tmp, scale=24, border=2, dark="#23262B", light="#FFFFFF")
+    return Image.open(tmp).convert("RGB")
+
+def build(p, t):
     img = Image.new("RGB", (W, H), t["bg"])
     d = ImageDraw.Draw(img)
 
@@ -78,11 +91,10 @@ def build(t):
     center(y, "скажет ИИ", bold(80), t["head"])
     y += 92
     if t["accent_box"]:
-        y += 46            # зазор под жёлтую плашку, чтобы не наехала на строку выше
+        y += 46
     stop = "«СТОП»?"
     fs = bold(116)
     if t["accent_box"]:
-        # жёлтая плашка под «СТОП», текст графитовый
         tw = d.textlength(stop, font=fs)
         bx = round(9*MM); by = round(3*MM)
         x0 = (W - tw)/2 - bx; x1 = (W + tw)/2 + bx
@@ -93,13 +105,13 @@ def build(t):
         center(y, stop, fs, YELLOW)
 
     # 3. Подзаголовок
-    y += 150 + (40 if t["accent_box"] else 0)   # зазор под жёлтую плашку снизу
+    y += 150 + (40 if t["accent_box"] else 0)
     center(y, "Сверь свой контур за 30 секунд", semi(37), t["sub"])
 
-    # 4. Панель с QR
+    # 4. Панель с QR (у каждой персоны — свой URL)
     y += 66
     qr_side = round(36 * MM)
-    qr = QR_SRC.resize((qr_side, qr_side), Image.NEAREST)
+    qr = qr_image(p["url"]).resize((qr_side, qr_side), Image.NEAREST)
     pad = round(4 * MM)
     pw = ph = qr_side + 2*pad
     px = (W - pw)//2; py = y
@@ -115,17 +127,18 @@ def build(t):
 
     # 6. Имя
     y += 58
-    center(y, "Алексей Краснер", bold(38), t["name"])
+    center(y, p["name"], bold(38), t["name"])
     y += 46
-    center(y, "Департамент ИИ и анализа данных · ICS Consulting", reg(25), t["subname"])
+    center(y, p["subname"], reg(25), t["subname"])
 
     # 7. Футер
-    center(H - SAFE - 36, "ics-consulting.ru   ·   @krasnerai", semi(29), t["footer"])
+    center(H - SAFE - 36, "ics-consulting.ru   ·   " + p["tg"], semi(29), t["footer"])
 
-    img.save(t["out"] + ".png", dpi=(DPI, DPI))
-    img.convert("RGB").save(t["out"] + ".pdf", "PDF", resolution=DPI)
-    print("OK:", t["out"], W, "x", H, "px @", DPI, "dpi")
+    out = "kontur-badge" + p["slug"] + "_90x120" + t["suf"] + "_v01"
+    img.save(out + ".png", dpi=(DPI, DPI))
+    img.convert("RGB").save(out + ".pdf", "PDF", resolution=DPI)
+    print("OK:", out)
 
-for name in ("dark", "light"):
-    build(THEMES[name])
-print("->", URL)
+for pk, p in PERSONS.items():
+    for tk, t in THEMES.items():
+        build(p, t)

@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Мамбетова;Эльмира;;;
+FN:Эльмира Мамбетова
+ORG:ICS Consulting
+TITLE:Ведущий эксперт
+TEL;TYPE=CELL,VOICE:+79259149567
+EMAIL;TYPE=WORK,INTERNET:e.mambetova@ics-consulting.ru
+URL;TYPE=WORK:https://ics-consulting.ru
+item1.URL:https://t.me/elya2325
+item1.X-ABLabel:Telegram
+END:VCARD

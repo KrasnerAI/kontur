@@ -13,12 +13,17 @@ status: active
 
 ## Что где
 
-- [docs/index.html](docs/index.html) — страница контур-теста (источник GitHub Pages)
-- [docs/krasner.vcf](docs/krasner.vcf) — vCard для «Сохранить контакт»
-- [print/generate_card.py](print/generate_card.py) — генератор QR + печатной карточки (2 темы)
-- **Тёмная** (графитовый фон, для бумаги/картона): [.png](print/kontur-badge_90x120_v01.png) · [.pdf](print/kontur-badge_90x120_v01.pdf)
-- **Светлая** (белый фон, для прозрачной/крафтовой самоклейки): [.png](print/kontur-badge_90x120_light_v01.png) · [.pdf](print/kontur-badge_90x120_light_v01.pdf)
-- Формат обоих: 90×120 мм, вылет 3 мм, 300 dpi
+Страницы (источник GitHub Pages, папка `docs/`):
+- [docs/index.html](docs/index.html) + [krasner.vcf](docs/krasner.vcf) — Краснер → https://krasnerai.github.io/kontur/
+- [docs/elmira/index.html](docs/elmira/index.html) + [mambetova.vcf](docs/elmira/mambetova.vcf) — Мамбетова → https://krasnerai.github.io/kontur/elmira/
+
+Карточки (генератор [print/generate_card.py](print/generate_card.py), 2 персоны × 2 темы, 90×120 мм, вылет 3 мм, 300 dpi):
+- Краснер · тёмная: [.png](print/kontur-badge_90x120_v01.png) · [.pdf](print/kontur-badge_90x120_v01.pdf)
+- Краснер · светлая: [.png](print/kontur-badge_90x120_light_v01.png) · [.pdf](print/kontur-badge_90x120_light_v01.pdf)
+- Мамбетова · тёмная: [.png](print/kontur-badge-elmira_90x120_v01.png) · [.pdf](print/kontur-badge-elmira_90x120_v01.pdf)
+- Мамбетова · светлая: [.png](print/kontur-badge-elmira_90x120_light_v01.png) · [.pdf](print/kontur-badge-elmira_90x120_light_v01.pdf)
+
+Тёмная тема — для печати на бумаге/картоне. Светлая (белый фон) — для прозрачной/крафтовой самоклейки.
 
 ## Публикация
 
