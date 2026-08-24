@@ -20,12 +20,12 @@ status: active
 Карточки (генератор [print/generate_card.py](print/generate_card.py), 2 персоны × 3 темы, 90×120 мм, вылет 3 мм, 300 dpi):
 - Краснер · тёмная: [.png](print/kontur-badge_90x120_v01.png) · [.pdf](print/kontur-badge_90x120_v01.pdf)
 - Краснер · светлая: [.png](print/kontur-badge_90x120_light_v01.png) · [.pdf](print/kontur-badge_90x120_light_v01.pdf)
-- Краснер · жёлтая: [.png](print/kontur-badge_90x120_yellow_v01.png) · [.pdf](print/kontur-badge_90x120_yellow_v01.pdf)
+- Краснер · жёлтый QR: [.png](print/kontur-badge_90x120_yellowqr_v01.png) · [.pdf](print/kontur-badge_90x120_yellowqr_v01.pdf)
 - Мамбетова · тёмная: [.png](print/kontur-badge-elmira_90x120_v01.png) · [.pdf](print/kontur-badge-elmira_90x120_v01.pdf)
 - Мамбетова · светлая: [.png](print/kontur-badge-elmira_90x120_light_v01.png) · [.pdf](print/kontur-badge-elmira_90x120_light_v01.pdf)
-- Мамбетова · жёлтая: [.png](print/kontur-badge-elmira_90x120_yellow_v01.png) · [.pdf](print/kontur-badge-elmira_90x120_yellow_v01.pdf)
+- Мамбетова · жёлтый QR: [.png](print/kontur-badge-elmira_90x120_yellowqr_v01.png) · [.pdf](print/kontur-badge-elmira_90x120_yellowqr_v01.pdf)
 
-Темы: тёмная — бумага/картон; светлая (белый фон) — прозрачная/крафтовая самоклейка; жёлтая (чёрный QR на жёлтом) — наклейка «знак-стоп».
+Темы: тёмная — бумага/картон; светлая (белый фон, белый QR) — прозрачная/крафтовая самоклейка; жёлтый QR (белый фон, QR на корпоративной жёлтой плашке) — акцентная наклейка.
 
 ## Публикация
 

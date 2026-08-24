@@ -68,12 +68,12 @@ THEMES = {
         panel_fill=WHITE, panel_border=LINE_L,
         qr_dark="#23262B", qr_light="#FFFFFF",
     ),
-    "yellow": dict(
-        suf="_yellow", bg=YELLOW, head=GRAPHITE, sub=GRAPHITE_SOFT, name=GRAPHITE, subname=GRAPHITE_SOFT,
-        footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAPHITE_SOFT, cap=GRAPHITE,
-        accent=dict(box=GRAPHITE, text=YELLOW), accent_color=None,
-        panel_fill=None, panel_border=None,          # без панели — QR прямо на жёлтом
-        qr_dark="#000000", qr_light="#FFC400",        # чёрный QR, светлые модули = фон
+    "yellowqr": dict(
+        suf="_yellowqr", bg=WHITE, head=GRAPHITE, sub=GRAY_L, name=GRAPHITE, subname=GRAY_L,
+        footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAY_L, cap=GRAPHITE,
+        accent=dict(box=YELLOW, text=GRAPHITE), accent_color=None,
+        panel_fill=YELLOW, panel_border=None,          # белый фон, QR на корпоративной жёлтой плашке
+        qr_dark="#23262B", qr_light="#FFC400",         # тёмные модули на жёлтом, светлые = фон плашки
     ),
 }
 
