@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """
 Генерация QR + печатной карточки по форме бэджа (90x120 мм, +3 мм bleed) для Технопром-2026.
-Персоны: Краснер, Мамбетова. Темы: dark (графит) и light (белый фон под прозрачную/крафтовую самоклейку).
-QR у каждой персоны ведёт на свою страницу контур-теста.
-Бренд ICS: графит + жёлтый, Segoe UI.
+Персоны: Краснер, Мамбетова. Темы:
+  dark   — графитовый фон (бумага/картон)
+  light  — белый фон (прозрачная/крафтовая самоклейка)
+  yellow — жёлтый фон, чёрный QR (наклейка «знак-стоп»)
+QR у каждой персоны ведёт на свою страницу контур-теста. Бренд ICS: графит + жёлтый, Segoe UI.
 """
 import segno
 from PIL import Image, ImageDraw, ImageFont
@@ -19,10 +21,12 @@ SAFE = round((BLEED + 4) * MM)
 
 # --- палитра ICS ---
 GRAPHITE = (35, 38, 43)
+BLACK = (0, 0, 0)
 YELLOW = (255, 196, 0)
 INK = (244, 245, 247)
 MUTED_D = (167, 173, 184)
 GRAY_L = (107, 114, 128)
+GRAPHITE_SOFT = (74, 78, 85)
 WHITE = (255, 255, 255)
 LINE_L = (227, 229, 233)
 
@@ -53,18 +57,29 @@ THEMES = {
     "dark": dict(
         suf="", bg=GRAPHITE, head=INK, sub=MUTED_D, name=INK, subname=MUTED_D,
         footer=YELLOW, logo1=YELLOW, logo2=INK, cap=INK,
-        accent_box=False, panel_fill=WHITE, panel_border=None,
+        accent=None, accent_color=YELLOW,
+        panel_fill=WHITE, panel_border=None,
+        qr_dark="#23262B", qr_light="#FFFFFF",
     ),
     "light": dict(
         suf="_light", bg=WHITE, head=GRAPHITE, sub=GRAY_L, name=GRAPHITE, subname=GRAY_L,
         footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAY_L, cap=GRAPHITE,
-        accent_box=True, panel_fill=WHITE, panel_border=LINE_L,
+        accent=dict(box=YELLOW, text=GRAPHITE), accent_color=None,
+        panel_fill=WHITE, panel_border=LINE_L,
+        qr_dark="#23262B", qr_light="#FFFFFF",
+    ),
+    "yellow": dict(
+        suf="_yellow", bg=YELLOW, head=GRAPHITE, sub=GRAPHITE_SOFT, name=GRAPHITE, subname=GRAPHITE_SOFT,
+        footer=GRAPHITE, logo1=GRAPHITE, logo2=GRAPHITE_SOFT, cap=GRAPHITE,
+        accent=dict(box=GRAPHITE, text=YELLOW), accent_color=None,
+        panel_fill=None, panel_border=None,          # без панели — QR прямо на жёлтом
+        qr_dark="#000000", qr_light="#FFC400",        # чёрный QR, светлые модули = фон
     ),
 }
 
-def qr_image(url):
+def qr_image(url, dark, light):
     tmp = "qr_tmp.png"
-    segno.make(url, error='h').save(tmp, scale=24, border=2, dark="#23262B", light="#FFFFFF")
+    segno.make(url, error='h').save(tmp, scale=24, border=2, dark=dark, light=light)
     return Image.open(tmp).convert("RGB")
 
 def build(p, t):
@@ -90,35 +105,35 @@ def build(p, t):
     y += 84
     center(y, "скажет ИИ", bold(80), t["head"])
     y += 92
-    if t["accent_box"]:
+    if t["accent"]:
         y += 46
     stop = "«СТОП»?"
     fs = bold(116)
-    if t["accent_box"]:
+    if t["accent"]:
         tw = d.textlength(stop, font=fs)
         bx = round(9*MM); by = round(3*MM)
         x0 = (W - tw)/2 - bx; x1 = (W + tw)/2 + bx
         y0 = y - by; y1 = y + fs.size + by
-        d.rounded_rectangle([x0, y0, x1, y1], radius=round(4*MM), fill=YELLOW)
-        center(y, stop, fs, GRAPHITE)
+        d.rounded_rectangle([x0, y0, x1, y1], radius=round(4*MM), fill=t["accent"]["box"])
+        center(y, stop, fs, t["accent"]["text"])
     else:
-        center(y, stop, fs, YELLOW)
+        center(y, stop, fs, t["accent_color"])
 
     # 3. Подзаголовок
-    y += 150 + (40 if t["accent_box"] else 0)
+    y += 150 + (40 if t["accent"] else 0)
     center(y, "Сверь свой контур за 30 секунд", semi(37), t["sub"])
 
-    # 4. Панель с QR (у каждой персоны — свой URL)
+    # 4. QR (у каждой персоны — свой URL)
     y += 66
     qr_side = round(36 * MM)
-    qr = qr_image(p["url"]).resize((qr_side, qr_side), Image.NEAREST)
+    qr = qr_image(p["url"], t["qr_dark"], t["qr_light"]).resize((qr_side, qr_side), Image.NEAREST)
     pad = round(4 * MM)
     pw = ph = qr_side + 2*pad
     px = (W - pw)//2; py = y
-    d.rounded_rectangle([px, py, px+pw, py+ph], radius=round(4*MM),
-                        fill=t["panel_fill"],
-                        outline=t["panel_border"],
-                        width=3 if t["panel_border"] else 0)
+    if t["panel_fill"] is not None:
+        d.rounded_rectangle([px, py, px+pw, py+ph], radius=round(4*MM),
+                            fill=t["panel_fill"], outline=t["panel_border"],
+                            width=3 if t["panel_border"] else 0)
     img.paste(qr, (px+pad, py+pad))
 
     # 5. Подпись
